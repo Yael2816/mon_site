@@ -1,6 +1,6 @@
 # Mes activités interactives
 
-Bienvenue ! Voici les activités que j'ai créées pour mes élèves.
+Bienvenue ! Voici les activités que j'ai créées pour mon portfolio.
 
 ## Primaire
 - [Activité 3](https://yael2816.github.io/mon_site/Activite%203-bibliotheque%20du%20numerique.html)
