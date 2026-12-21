@@ -1,0 +1,174 @@
+# ═══════════════════════════════════════════════════════════════
+#  SCÉNARIO : Découverte de la messagerie
+#  Les lignes qui commencent par # sont des commentaires.
+#  Pour les textes de mails, utilise  |  (garde les retours à la ligne).
+# ═══════════════════════════════════════════════════════════════
+
+scenario:
+  title: Découverte de la messagerie
+  description: Première activité de prise en main d'une boîte mail scolaire.
+  student:
+    name: Lucas
+    address: lucas.martin@ecole.be
+
+introduction:
+  context: >
+    Tu viens de recevoir une adresse e-mail scolaire.
+    Tu vas devoir l'utiliser dans différentes situations.
+  useful_knowledge:
+    - Un expéditeur envoie un message.
+    - Un destinataire reçoit un message.
+    - L'objet résume le contenu du mail.
+  objectives:
+    - Lire un mail.
+    - Répondre à un message.
+    - Écrire et envoyer un mail.
+    - Repérer un spam et un message de phishing.
+    - Ranger ses mails dans un dossier.
+
+# Mails présents dans la boîte au démarrage
+mails:
+  - id: prof001
+    folder: inbox
+    from: Mme Dupont
+    address: mme.dupont@ecole.be
+    subject: Bienvenue dans ta messagerie
+    body: |
+      Bonjour Lucas,
+
+      Bienvenue dans ta nouvelle messagerie scolaire.
+      Peux-tu répondre à ce message pour me confirmer que tout fonctionne ?
+
+      Mme Dupont
+
+missions:
+  - title: Répondre à un professeur
+    steps:
+      - instruction: Ouvre le mail de Mme Dupont.
+        action: openMail
+        target: prof001
+      - instruction: Clique sur « Répondre ».
+        action: replyMail
+        target: prof001
+      - instruction: Écris une réponse polie (avec une formule de politesse et ta signature) et envoie-la.
+        hint: Commence par « Bonjour » et termine par « Cordialement » suivi de ton prénom.
+        action: sendMail
+        conditions:
+          hasGreeting: true
+          hasSignature: true
+
+  - title: Prévenir ton professeur de ton absence
+    description: Tu seras absent demain. Écris à Mme Dupont (mme.dupont@ecole.be).
+    steps:
+      - instruction: Ouvre un nouveau message.
+        action: newMail
+      - instruction: Saisis l'adresse du destinataire.
+        action: setRecipient
+        conditions:
+          toEquals: mme.dupont@ecole.be
+      - instruction: Complète l'objet (il doit parler de ton absence).
+        action: setSubject
+        conditions:
+          subjectContains: absence
+      - instruction: Rédige le message.
+        action: writeBody
+      - instruction: Envoie le mail.
+        action: sendMail
+        conditions:
+          subjectContains: absence
+          hasGreeting: true
+          hasSignature: true
+
+  - title: Repérer le courrier indésirable
+    description: Un message louche vient d'arriver. Regarde bien l'expéditeur !
+    steps:
+      - instruction: Ouvre le nouveau message de « Promo Cadeaux ».
+        action: openMail
+        target: spam001
+      - instruction: Signale-le comme spam.
+        action: markSpam
+        target: spam001
+
+  - title: Ne pas tomber dans le piège
+    steps:
+      - instruction: Ouvre le message de « Service Informatique ».
+        action: openMail
+        target: phish001
+      - instruction: Ce message demande ton mot de passe. Signale-le comme spam.
+        hint: Un vrai service informatique ne te demande jamais ton mot de passe par mail.
+        action: markSpam
+        target: phish001
+        conditions:
+          mailKind: phishing
+
+  - title: Ranger ta boîte
+    steps:
+      - instruction: Crée un dossier « Cours ».
+        action: createFolder
+      - instruction: Déplace le mail de Mme Dupont dans ce dossier.
+        action: moveMail
+        target: prof001
+        conditions:
+          folderIs: Cours
+
+events:
+  # Mme Dupont répond au mail d'absence, 5 secondes après l'envoi
+  - trigger: sendMail
+    conditions:
+      subjectContains: absence
+    delaySeconds: 5
+    createMail:
+      folder: inbox
+      from: Mme Dupont
+      address: mme.dupont@ecole.be
+      subject: "Re: {{sent.subject}}"
+      quoteOriginal: true
+      body: |
+        Bonjour {{student.name}},
+
+        Merci de m'avoir prévenue. N'oublie pas de rattraper les cours manqués.
+
+        Mme Dupont
+
+  # Après la mission 2 : un spam arrive
+  - trigger: missionCompleted
+    mission: 2
+    createMail:
+      id: spam001
+      folder: inbox
+      type: spam
+      from: Promo Cadeaux
+      address: cadeaux@promo.biz
+      subject: Gagnez un smartphone !!!
+      body: |
+        FÉLICITATIONS !!!
+        Cliquez ici pour récupérer votre cadeau avant ce soir minuit.
+
+  # Après la mission 3 : un faux mail de l'école (phishing)
+  - trigger: missionCompleted
+    mission: 3
+    createMail:
+      id: phish001
+      folder: inbox
+      type: phishing
+      from: Service Informatique
+      address: support@ecole-be-securite.com
+      subject: URGENT - Ton compte sera supprimé
+      body: |
+        Bonjour,
+
+        Ton compte scolaire va être supprimé dans 24 heures.
+        Pour le conserver, réponds à ce message avec ton mot de passe.
+
+        Le service informatique
+
+conclusion:
+  summary: >
+    Bravo, tu sais maintenant lire, écrire, répondre à un mail,
+    reconnaître les messages douteux et ranger ta boîte.
+  skills:
+    - Lire un mail.
+    - Répondre à un mail.
+    - Rédiger un mail poli.
+    - Identifier un spam et un phishing.
+    - Organiser sa boîte mail.
